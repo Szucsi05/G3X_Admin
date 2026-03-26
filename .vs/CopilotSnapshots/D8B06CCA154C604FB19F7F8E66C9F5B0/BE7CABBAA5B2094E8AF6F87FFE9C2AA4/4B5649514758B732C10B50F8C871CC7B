@@ -1,0 +1,53 @@
+﻿using Admin.Models;
+using Admin.Views;
+using Newtonsoft.Json;
+using System;
+using static Admin.Models.Item;
+
+
+namespace Admin.Views;
+
+public partial class LoginPage : ContentPage
+{
+    public LoginPage()
+    {
+        InitializeComponent();
+    }
+
+    private async void OnLoginClicked(object sender, EventArgs e)
+    {
+        var user = username.Text?.Trim();
+        var pass = password.Text?.Trim();
+
+        if (string.IsNullOrEmpty(user) || string.IsNullOrEmpty(pass))
+        {
+            await DisplayAlert("Hiba", "Add meg a felhasználónevet és jelszót.", "OK");
+            return;
+        }
+
+        if (user == "admin" && pass == "admin123")
+        {
+
+            HttpClient client = new HttpClient(); //Kérés kezelő
+            string url = "http://localhost:8000/api/products?api_token=2d9a6f7b8c1e4f23a9b8c7d6e5f4a3b2"; //Innen jön a kérés
+
+            string response = await client.GetStringAsync(url);
+
+            var result = JsonConvert.DeserializeObject<ItemResponse>(response);
+
+            List<Item> characters = result.items;
+
+            DisplayAlertAsync("tittle", $"Request incoming {result.msg}", "OK");
+
+            // navigate to the registered AdminPage route (absolute route ensures top-level ShellContent is shown)
+            await Shell.Current.GoToAsync("//AdminPage");
+        }
+        else
+        {
+            await DisplayAlert("Hiba", "Rossz login", "OK");
+        }
+
+
+
+    }
+}

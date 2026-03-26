@@ -1,0 +1,19 @@
+﻿using Admin.Views;
+
+namespace Admin.Views;
+
+public partial class LoginPage : ContentPage
+{
+    public LoginPage()
+    {
+        InitializeComponent();
+    }
+
+    private async void OnLoginClicked(object sender, EventArgs e)
+    {
+        if (username.Text == "admin" && password.Text == "admin123")
+            await Shell.Current.GoToAsync("/MainPage");
+        else
+            await DisplayAlert("Hiba", "Rossz login", "OK");
+    }
+}

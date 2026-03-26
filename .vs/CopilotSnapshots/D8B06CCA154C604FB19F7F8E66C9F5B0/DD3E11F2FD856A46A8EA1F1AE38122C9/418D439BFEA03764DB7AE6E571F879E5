@@ -1,0 +1,33 @@
+﻿using Admin.Views;
+
+namespace Admin.Views;
+
+public partial class LoginPage : ContentPage
+{
+    public LoginPage()
+    {
+        InitializeComponent();
+    }
+
+    private async void OnLoginClicked(object sender, EventArgs e)
+    {
+        var user = username.Text?.Trim();
+        var pass = password.Text?.Trim();
+
+        if (string.IsNullOrEmpty(user) || string.IsNullOrEmpty(pass))
+        {
+            await DisplayAlert("Hiba", "Add meg a felhasználónevet és jelszót.", "OK");
+            return;
+        }
+
+        if (user == "admin" && pass == "admin123")
+        {
+            // navigate to the registered AdminPage route
+            await Shell.Current.GoToAsync("AdminPage");
+        }
+        else
+        {
+            await DisplayAlert("Hiba", "Rossz login", "OK");
+        }
+    }
+}

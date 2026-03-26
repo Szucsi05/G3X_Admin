@@ -1,0 +1,52 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Admin.Views.AdminPage">
+
+    <Grid Padding="20">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="400" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <CollectionView x:Name="list"
+                        Grid.Column="0"
+                        SelectionMode="Single">
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Frame Margin="5" Padding="10">
+                        <VerticalStackLayout>
+                            <Label Text="{Binding Name}" FontAttributes="Bold" LineBreakMode="TailTruncation" MaxLines="1" />
+                            <Label Text="{Binding Category}" LineBreakMode="TailTruncation" MaxLines="1" />
+                            <Label Text="{Binding Price, StringFormat='{}{0} €'}" />
+                            <Label Text="{Binding Description}" FontSize="12" LineBreakMode="TailTruncation" MaxLines="2" />
+                        </VerticalStackLayout>
+                    </Frame>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <VerticalStackLayout Grid.Column="1" Spacing="12" Padding="10">
+            <HorizontalStackLayout Spacing="8">
+                <Entry x:Name="search" Placeholder="Keresés..." WidthRequest="420" FontSize="16" MaxLength="100" />
+                <Button Text="Keresés" Clicked="OnSearchButton" WidthRequest="90" />
+            </HorizontalStackLayout>
+
+            <Picker x:Name="filter" Title="Szűrés" SelectedIndexChanged="OnFilter" HorizontalOptions="Start" WidthRequest="220">
+                <Picker.Items>
+                    <x:String>All</x:String>
+                    <x:String>Game</x:String>
+                    <x:String>Software</x:String>
+                    <x:String>Subscription</x:String>
+                </Picker.Items>
+            </Picker>
+
+            <Button Text="Szűrés alkalmazása" Clicked="OnFilterButton" WidthRequest="220" HorizontalOptions="Start" />
+            <Button Text="Módosítás" Clicked="OnEditSelected" WidthRequest="200" HorizontalOptions="Start" />
+            <Button Text="Törlés" Clicked="OnDeleteSelected" WidthRequest="200" HorizontalOptions="Start" />
+            <Button Text="Hozzáadás" Clicked="OnAdd" WidthRequest="200" HorizontalOptions="Start" />
+
+        </VerticalStackLayout>
+    </Grid>
+
+</ContentPage>

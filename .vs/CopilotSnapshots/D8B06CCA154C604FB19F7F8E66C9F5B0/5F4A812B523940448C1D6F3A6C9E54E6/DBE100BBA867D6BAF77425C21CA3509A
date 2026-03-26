@@ -1,0 +1,18 @@
+﻿using Admin.Models;
+
+namespace Admin.Views;
+
+public partial class SellersPage : ContentPage
+{
+    public SellersPage(Item item)
+    {
+        InitializeComponent();
+        titleLabel.Text = item.Name;
+        sellersList.ItemsSource = item.Sellers ?? new List<Seller>();
+    }
+
+    private async void OnClose(object sender, EventArgs e)
+    {
+        await Navigation.PopModalAsync();
+    }
+}

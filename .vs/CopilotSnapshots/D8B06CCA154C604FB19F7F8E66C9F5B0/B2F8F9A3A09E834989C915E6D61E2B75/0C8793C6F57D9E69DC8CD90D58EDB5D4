@@ -1,0 +1,120 @@
+﻿using Admin.Models;
+using Admin.Services;
+using System.Collections.ObjectModel;
+
+namespace Admin.Views;
+
+public partial class AdminPage : ContentPage
+{
+    ObservableCollection<Item> filtered = new();
+
+    public AdminPage()
+    {
+        InitializeComponent();
+        AdminPage_Appearing();
+
+    }
+
+    Item selectedItem;
+
+    private void AdminPage_Appearing()
+    {
+        filter.SelectedIndex = 0;
+        filtered = new ObservableCollection<Item>(DataService.Items);
+        list.ItemsSource = filtered;
+
+        // handle selection (ensure single subscription)
+        list.SelectionChanged -= List_SelectionChanged;
+        list.SelectionChanged += List_SelectionChanged;
+    }
+
+    private void List_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        selectedItem = e.CurrentSelection.FirstOrDefault() as Item;
+    }
+
+    void Apply()
+    {
+        var txt = search.Text?.ToLower() ?? "";
+        var cat = filter.SelectedItem?.ToString();
+
+        filtered.Clear();
+
+        foreach (var i in DataService.Items)
+        {
+            if (!string.IsNullOrEmpty(txt) && !i.Name.ToLower().Contains(txt)) continue;
+            if (cat != "All" && i.Category != cat) continue;
+
+            filtered.Add(i);
+        }
+    }
+
+    void OnSearch(object s, TextChangedEventArgs e) => Apply();
+    void OnFilter(object s, EventArgs e) => Apply();
+
+    // button handlers for new layout
+    void OnSearchButton(object s, EventArgs e) => Apply();
+    void OnFilterButton(object s, EventArgs e) => Apply();
+
+    async void OnAdd(object s, EventArgs e)
+    {
+        var newItem = new Item();
+        await Navigation.PushModalAsync(new NavigationPage(new ItemEditPage(newItem, isNew: true)));
+    }
+
+    // Open editor modal for existing item
+    async void OnEdit(object s, EventArgs e)
+    {
+        var item = (s as Button)?.BindingContext as Item ?? selectedItem;
+        if (item == null)
+        {
+            await DisplayAlert("Hiba", "Nincs kiválasztott elem.", "OK");
+            return;
+        }
+
+        await Navigation.PushModalAsync(new NavigationPage(new ItemEditPage(item, isNew: false)));
+        // refresh after modal closed
+        AdminPage_Appearing(); // or just
+        Apply();
+    }
+
+    void OnDelete(object s, EventArgs e)
+    {
+        // legacy: delete from item button in template
+        var item = (s as Button)?.BindingContext as Item ?? selectedItem;
+        if (item == null) return;
+
+        MainThread.BeginInvokeOnMainThread(async () =>
+        {
+            var ok = await DisplayAlert("Törlés", $"Törölni szeretnéd: {item.Name}?", "Igen", "Nem");
+            if (ok)
+            {
+                DataService.Items.Remove(item);
+                Apply();
+            }
+        });
+    }
+
+    // new handlers for right-side buttons
+    async void OnEditSelected(object s, EventArgs e)
+    {
+        if (selectedItem == null)
+        {
+            await DisplayAlert("Hiba", "Nincs kiválasztott elem.", "OK");
+            return;
+        }
+
+        await Navigation.PushModalAsync(new NavigationPage(new ItemEditPage(selectedItem, isNew: false)));
+        Apply();
+    }
+
+    void OnDeleteSelected(object s, EventArgs e) => OnDelete(s, e);
+
+
+
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        AdminPage_Appearing();
+    }
+}

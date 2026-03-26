@@ -1,0 +1,31 @@
+﻿using System.Collections.ObjectModel;
+using Admin.Models;
+
+namespace Admin.Services;
+
+public static class DataService
+{
+    public static ObservableCollection<Item> Items { get; set; } = new()
+    {
+        //new Item { Name = "Minecraft", Category = "PC Game", Price = 20, Description = "Sandbox game", Sellers = new List<Seller> { new Seller { Name = "SellerA", Price = 19.99 }, new Seller { Name = "SellerB", Price = 17.5 } } },
+        //new Item { Name = "Halo Infinite", Category = "Console Game", Price = 0, Description = "Shooter", Sellers = new List<Seller> { new Seller { Name = "SellerC", Price = 29.99 } } },
+        //new Item { Name = "Visual Studio", Category = "Software", Price = 0, Description = "IDE", Sellers = new List<Seller>() },
+        //new Item { Name = "Netflix", Category = "Subscription", Price = 10, Description = "Streaming", Sellers = new List<Seller>() }
+    };
+
+    public static event Action? ItemsChanged;
+
+    public static void AddItem(Item item)
+    {
+        Items.Add(item);
+        ItemsChanged?.Invoke();
+    }
+
+    public static void RemoveItem(Item item)
+    {
+        Items.Remove(item);
+        ItemsChanged?.Invoke();
+    }
+
+    public static void NotifyChanged() => ItemsChanged?.Invoke();
+}

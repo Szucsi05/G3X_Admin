@@ -1,0 +1,52 @@
+﻿using Admin.Models;
+using Admin.Services;
+using System.Collections.Generic;
+
+namespace Admin.Views;
+
+public partial class SellersPage : ContentPage
+{
+    Item parent;
+
+    public SellersPage(Item item)
+    {
+        InitializeComponent();
+        parent = item;
+        titleLabel.Text = item.Name;
+        sellersList.ItemsSource = parent.Sellers ?? new List<Seller>();
+    }
+
+    private async void OnClose(object sender, EventArgs e)
+    {
+        await Navigation.PopModalAsync();
+    }
+
+    private async void OnEditSeller(object sender, EventArgs e)
+    {
+        var seller = (sender as Button)?.BindingContext as Seller;
+        if (seller == null) return;
+
+        await Navigation.PushModalAsync(new NavigationPage(new SellerEditPage(parent, seller, isNew: false)));
+        sellersList.ItemsSource = parent.Sellers ?? new List<Seller>();
+    }
+
+    private async void OnDeleteSeller(object sender, EventArgs e)
+    {
+        var seller = (sender as Button)?.BindingContext as Seller;
+        if (seller == null) return;
+
+        var ok = await DisplayAlert("Törlés", $"Törölni: {seller.Name}?", "Igen", "Nem");
+        if (!ok) return;
+
+        parent.Sellers?.Remove(seller);
+        DataService.NotifyChanged();
+        sellersList.ItemsSource = parent.Sellers ?? new List<Seller>();
+    }
+
+    private async void OnAddSeller(object sender, EventArgs e)
+    {
+        var s = new Seller();
+        await Navigation.PushModalAsync(new NavigationPage(new SellerEditPage(parent, s, isNew: true)));
+        sellersList.ItemsSource = parent.Sellers ?? new List<Seller>();
+    }
+}

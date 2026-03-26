@@ -1,0 +1,113 @@
+﻿using Admin.Models;
+using Admin.Services;
+using System.Collections.ObjectModel;
+
+namespace Admin.Views;
+
+public partial class AdminPage : ContentPage
+{
+    ObservableCollection<Item> filtered = new();
+
+    public AdminPage()
+    {
+        InitializeComponent();
+
+        filter.SelectedIndex = 0;
+        filtered = new ObservableCollection<Item>(DataService.Items);
+        list.ItemsSource = filtered;
+    }
+
+    void Apply()
+    {
+        var txt = search.Text?.ToLower() ?? "";
+        var cat = filter.SelectedItem?.ToString();
+
+        filtered.Clear();
+
+        foreach (var i in DataService.Items)
+        {
+            if (!string.IsNullOrEmpty(txt) && !i.Name.ToLower().Contains(txt)) continue;
+            if (cat != "All" && i.Category != cat) continue;
+
+            filtered.Add(i);
+        }
+    }
+
+    void OnSearch(object s, TextChangedEventArgs e) => Apply();
+    void OnFilter(object s, EventArgs e) => Apply();
+
+    async void OnAdd(object s, EventArgs e)
+    {
+        string name = null;
+        while (string.IsNullOrWhiteSpace(name))
+        {
+            name = await DisplayPromptAsync("Név", "Név");
+            if (name == null) return; // user cancelled
+            if (string.IsNullOrWhiteSpace(name))
+                await DisplayAlert("Hiba", "A név nem lehet üres.", "OK");
+        }
+
+        var desc = await DisplayPromptAsync("Leírás", "Leírás");
+        if (desc == null) desc = string.Empty;
+
+        string priceStr = null;
+        double price = 0;
+        while (true)
+        {
+            priceStr = await DisplayPromptAsync("Ár", "Ár");
+            if (priceStr == null) return; // cancelled
+            if (double.TryParse(priceStr, out price)) break;
+            await DisplayAlert("Hiba", "Érvényes számot adj meg az árhoz.", "OK");
+        }
+
+        var cat = await DisplayActionSheet("Kategória", "Cancel", null, "Game", "Software", "Subscription");
+        if (cat == "Cancel" || string.IsNullOrEmpty(cat)) return;
+
+        DataService.Items.Add(new Item { Name = name, Description = desc, Price = price, Category = cat });
+        Apply();
+    }
+
+    async void OnEdit(object s, EventArgs e)
+    {
+        var item = (s as Button).BindingContext as Item;
+
+        if (item == null) return;
+
+        var name = await DisplayPromptAsync("Edit", "Név", initialValue: item.Name);
+        if (name == null) return;
+
+        var desc = await DisplayPromptAsync("Edit", "Leírás", initialValue: item.Description);
+        if (desc == null) desc = string.Empty;
+
+        var priceStr = await DisplayPromptAsync("Edit", "Ár", initialValue: item.Price.ToString());
+        if (priceStr == null) return;
+
+        if (double.TryParse(priceStr, out double price))
+        {
+            item.Name = name;
+            item.Description = desc;
+            item.Price = price;
+            Apply();
+        }
+        else
+        {
+            await DisplayAlert("Hiba", "Érvényes számot adj meg az árhoz.", "OK");
+        }
+    }
+
+    void OnDelete(object s, EventArgs e)
+    {
+        var item = (s as Button).BindingContext as Item;
+        if (item == null) return;
+
+        MainThread.BeginInvokeOnMainThread(async () =>
+        {
+            var ok = await DisplayAlert("Törlés", $"Törölni szeretnéd: {item.Name}?", "Igen", "Nem");
+            if (ok)
+            {
+                DataService.Items.Remove(item);
+                Apply();
+            }
+        });
+    }
+}

@@ -1,0 +1,51 @@
+﻿using Admin.Models;
+
+namespace Admin.Views;
+
+public partial class ItemEditPage : ContentPage
+{
+    Item item;
+    bool isNew;
+
+    public ItemEditPage(Item item, bool isNew = false)
+    {
+        InitializeComponent();
+        this.item = item;
+        this.isNew = isNew;
+
+        nameEntry.Text = item.Name;
+        categoryEntry.Text = item.Category;
+        priceEntry.Text = item.Price.ToString();
+        descEditor.Text = item.Description;
+    }
+
+    private async void OnSaveClicked(object sender, EventArgs e)
+    {
+        if (string.IsNullOrWhiteSpace(nameEntry.Text))
+        {
+            await DisplayAlert("Hiba", "A név nem lehet üres.", "OK");
+            return;
+        }
+
+        if (!double.TryParse(priceEntry.Text, out double price))
+        {
+            await DisplayAlert("Hiba", "Érvényes számot adj meg az árhoz.", "OK");
+            return;
+        }
+
+        item.Name = nameEntry.Text;
+        item.Category = categoryEntry.Text ?? string.Empty;
+        item.Price = price;
+        item.Description = descEditor.Text ?? string.Empty;
+
+        // notify changes via MessagingCenter so AdminPage can refresh
+        MessagingCenter.Send(this, "ItemSaved", item);
+
+        await Navigation.PopModalAsync();
+    }
+
+    private async void OnCancelClicked(object sender, EventArgs e)
+    {
+        await Navigation.PopModalAsync();
+    }
+}

@@ -1,0 +1,7 @@
+﻿namespace Admin.Models;
+
+public class Seller
+{
+    public string Name { get; set; }
+    public double Price { get; set; }
+}

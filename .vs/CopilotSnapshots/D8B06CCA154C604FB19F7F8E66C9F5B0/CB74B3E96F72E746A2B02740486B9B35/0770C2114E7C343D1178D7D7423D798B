@@ -1,0 +1,76 @@
+﻿using Admin.Models;
+using Admin.Services;
+using System.Collections.ObjectModel;
+
+namespace Admin.Views;
+
+public partial class AdminPage : ContentPage
+{
+    ObservableCollection<Item> filtered = new();
+
+    public AdminPage()
+    {
+        InitializeComponent();
+
+        filter.SelectedIndex = 0;
+        filtered = new ObservableCollection<Item>(DataService.Items);
+        list.ItemsSource = filtered;
+    }
+
+    void Apply()
+    {
+        var txt = search.Text?.ToLower() ?? "";
+        var cat = filter.SelectedItem?.ToString();
+
+        filtered.Clear();
+
+        foreach (var i in DataService.Items)
+        {
+            if (!string.IsNullOrEmpty(txt) && !i.Name.ToLower().Contains(txt)) continue;
+            if (cat != "All" && i.Category != cat) continue;
+
+            filtered.Add(i);
+        }
+    }
+
+    void OnSearch(object s, TextChangedEventArgs e) => Apply();
+    void OnFilter(object s, EventArgs e) => Apply();
+
+    async void OnAdd(object s, EventArgs e)
+    {
+        var name = await DisplayPromptAsync("Név", "Név");
+        var desc = await DisplayPromptAsync("Leírás", "Leírás");
+        var priceStr = await DisplayPromptAsync("Ár", "Ár");
+        var cat = await DisplayActionSheet("Kategória", "Cancel", null, "Game", "Software", "Subscription");
+
+        if (double.TryParse(priceStr, out double price))
+        {
+            DataService.Items.Add(new Item { Name = name, Description = desc, Price = price, Category = cat });
+            Apply();
+        }
+    }
+
+    async void OnEdit(object s, EventArgs e)
+    {
+        var item = (s as Button).BindingContext as Item;
+
+        var name = await DisplayPromptAsync("Edit", "Név", initialValue: item.Name);
+        var desc = await DisplayPromptAsync("Edit", "Leírás", initialValue: item.Description);
+        var priceStr = await DisplayPromptAsync("Edit", "Ár", initialValue: item.Price.ToString());
+
+        if (double.TryParse(priceStr, out double price))
+        {
+            item.Name = name;
+            item.Description = desc;
+            item.Price = price;
+            Apply();
+        }
+    }
+
+    void OnDelete(object s, EventArgs e)
+    {
+        var item = (s as Button).BindingContext as Item;
+        DataService.Items.Remove(item);
+        Apply();
+    }
+}
